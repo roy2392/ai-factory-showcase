@@ -21,7 +21,10 @@ export function createBooking(roomId: string, startTime: Date): Booking {
   return { ...booking };
 }
 
-export function cancelBooking(id: string, now = Date.now()): 'not_found' | 'too_soon' | 'cancelled' {
+export function cancelBooking(
+  id: string,
+  now = Date.now(),
+): 'not_found' | 'too_soon' | 'cancelled' {
   const stored = bookings.get(id);
   if (!stored) {
     return 'not_found';

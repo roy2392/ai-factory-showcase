@@ -2,8 +2,8 @@
 
 Showcase target repository for [roy2392/ai-factory](https://github.com/roy2392/ai-factory).
 
-A small TypeScript/Fastify bookings API with three seeded rooms, kept in memory. There is no database
-or booking creation endpoint yet; factory requirements issues can grow the service from this baseline.
+A small TypeScript/Fastify bookings API with three seeded rooms and in-memory bookings. There is no
+database; factory requirements issues can grow the service from this baseline.
 
 ## Run locally
 
@@ -19,13 +19,13 @@ To run the compiled service, use `npm run build` followed by `npm start`.
 
 ## API
 
-| Request          | Response                                                           |
-| ---------------- | ------------------------------------------------------------------ |
-| `GET /health`    | 200, `{"status":"ok"}`                                             |
-| `GET /rooms`     | 200, JSON array of the three rooms below                           |
-| `GET /rooms/:id` | 200, one room; 404, `{"error":"Room not found"}` for an unknown ID |
-| `POST /bookings` | 201 with a booking for `{ "roomId": "atlas", "startTime": "<ISO date-time>" }`; 400 for invalid input, 404 for an unknown room |
-| `DELETE /bookings/:id` | 204 when cancelled at least 48 hours before start; 409 inside the cancellation window, 404 for an unknown booking |
+| Request                | Response                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /health`          | 200, `{"status":"ok"}`                                                                                                         |
+| `GET /rooms`           | 200, JSON array of the three rooms below                                                                                       |
+| `GET /rooms/:id`       | 200, one room; 404, `{"error":"Room not found"}` for an unknown ID                                                             |
+| `POST /bookings`       | 201 with a booking for `{ "roomId": "atlas", "startTime": "<ISO date-time>" }`; 400 for invalid input, 404 for an unknown room |
+| `DELETE /bookings/:id` | 204 when cancelled at least 48 hours before start; 409 inside the cancellation window, 404 for an unknown booking              |
 
 Room IDs are case-sensitive. The seeded list is:
 
