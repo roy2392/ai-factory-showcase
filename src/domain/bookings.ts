@@ -12,6 +12,7 @@ const cancellationWindowMs = CANCELLATION_WINDOW_HOURS * 60 * 60 * 1000;
 const bookings = new Map<string, { booking: Booking; startsAt: number }>();
 
 export function createBooking(roomId: string, startTime: Date): Booking {
+  removeStartedBookings(Date.now());
   const booking = {
     id: randomUUID(),
     roomId,
@@ -24,14 +25,26 @@ export function createBooking(roomId: string, startTime: Date): Booking {
 export function cancelBooking(
   id: string,
   now = Date.now(),
-): 'not_found' | 'too_soon' | 'cancelled' {
+): 'not_found' | 'already_started' | 'too_soon' | 'cancelled' {
   const stored = bookings.get(id);
+  removeStartedBookings(now);
   if (!stored) {
     return 'not_found';
+  }
+  if (stored.startsAt <= now) {
+    return 'already_started';
   }
   if (stored.startsAt - now < cancellationWindowMs) {
     return 'too_soon';
   }
   bookings.delete(id);
   return 'cancelled';
+}
+
+function removeStartedBookings(now: number): void {
+  for (const [id, stored] of bookings) {
+    if (stored.startsAt <= now) {
+      bookings.delete(id);
+    }
+  }
 }

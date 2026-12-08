@@ -25,7 +25,7 @@ To run the compiled service, use `npm run build` followed by `npm start`.
 | `GET /rooms`           | 200, JSON array of the three rooms below                                                                                       |
 | `GET /rooms/:id`       | 200, one room; 404, `{"error":"Room not found"}` for an unknown ID                                                             |
 | `POST /bookings`       | 201 with a booking for `{ "roomId": "atlas", "startTime": "<ISO date-time>" }`; 400 for invalid input, 404 for an unknown room |
-| `DELETE /bookings/:id` | 204 when cancelled at least 48 hours before start; 409 inside the cancellation window, 404 for an unknown booking              |
+| `DELETE /bookings/:id` | 204 at least 48 hours before start; 409 inside the window or after start; 404 if unknown                                       |
 
 Room IDs are case-sensitive. The seeded list is:
 

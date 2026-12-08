@@ -51,6 +51,24 @@ describe('booking cancellation policy', () => {
     expect(response.json()).toEqual({ error: 'Booking not found' });
   });
 
+  it('removes a booking after its start time and refuses cancellation', async () => {
+    const startTime = new Date(Date.now() + 1).toISOString();
+    const booking = await createBooking(startTime);
+    vi.advanceTimersByTime(2);
+
+    const response = await app.inject({ method: 'DELETE', url: `/bookings/${booking.id}` });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({ error: 'Booking has already started' });
+
+    const repeatedResponse = await app.inject({
+      method: 'DELETE',
+      url: `/bookings/${booking.id}`,
+    });
+
+    expect(repeatedResponse.statusCode).toBe(404);
+  });
+
   async function createBooking(startTime: string): Promise<{ id: string }> {
     const response = await app.inject({
       method: 'POST',

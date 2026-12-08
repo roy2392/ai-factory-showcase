@@ -43,6 +43,9 @@ export async function bookingRoutes(app: FastifyInstance) {
     if (result === 'not_found') {
       return reply.code(404).send({ error: 'Booking not found' });
     }
+    if (result === 'already_started') {
+      return reply.code(409).send({ error: 'Booking has already started' });
+    }
     if (result === 'too_soon') {
       return reply.code(409).send({ error: 'Booking is within the cancellation window' });
     }
