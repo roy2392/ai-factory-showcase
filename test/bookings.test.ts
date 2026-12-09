@@ -51,10 +51,10 @@ describe('booking cancellation policy', () => {
     expect(response.json()).toEqual({ error: 'Booking not found' });
   });
 
-  it('removes a booking after its start time and refuses cancellation', async () => {
+  it('removes a booking at its start time and refuses cancellation', async () => {
     const startTime = new Date(Date.now() + 1).toISOString();
     const booking = await createBooking(startTime);
-    vi.advanceTimersByTime(2);
+    vi.advanceTimersByTime(1);
 
     const response = await app.inject({ method: 'DELETE', url: `/bookings/${booking.id}` });
 
@@ -67,7 +67,28 @@ describe('booking cancellation policy', () => {
     });
 
     expect(repeatedResponse.statusCode).toBe(404);
+    expect(repeatedResponse.json()).toEqual({ error: 'Booking not found' });
   });
+
+  it.each(['create', 'cancel'] as const)(
+    'expires a started booking on an unrelated %s request',
+    async (operation) => {
+      const startTime = new Date(Date.now() + 1).toISOString();
+      const booking = await createBooking(startTime);
+      vi.advanceTimersByTime(1);
+
+      if (operation === 'create') {
+        await createBooking(new Date(Date.now() + 60_000).toISOString());
+      } else {
+        const unrelated = await app.inject({ method: 'DELETE', url: '/bookings/missing' });
+        expect(unrelated.statusCode).toBe(404);
+      }
+
+      const response = await app.inject({ method: 'DELETE', url: `/bookings/${booking.id}` });
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toEqual({ error: 'Booking not found' });
+    },
+  );
 
   async function createBooking(startTime: string): Promise<{ id: string }> {
     const response = await app.inject({
